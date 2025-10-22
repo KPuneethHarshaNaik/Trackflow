@@ -1,0 +1,64 @@
+How TrackFlow Works: Simple Explanations
+========================================
+
+This file explains how each part of the TrackFlow website works, in a way that's easy for anyone to understand—even a small child!
+
+---
+
+1. How the Search Bar Works
+---------------------------
+- Imagine you have a big box of books in front of you.
+- The search bar is like a magic magnifying glass.
+- When you type something (like "Harry Potter") in the search bar, the website looks at every book in your box.
+- It only shows you the books that have the words you typed in their title or author.
+- As you keep typing, the list changes instantly, showing only the books that match.
+
+---
+
+2. How Books Are Added to Storage
+---------------------------------
+- When you fill out the "Add New Book" form and press "Add Book," it's like putting a new book into your special bookshelf.
+- The website takes all the details you wrote (title, author, etc.) and sends them to a big library computer in the cloud (called Supabase).
+- The library computer saves your book in a safe place, with your name on it, so only you can see it.
+
+---
+
+3. How Books Are Shown on the Homepage
+--------------------------------------
+- When you open the homepage, the website asks the library computer, "Can you show me all the books that belong to this user?"
+- The computer finds all your books and sends them back to the website.
+- The website then makes a little card for each book and puts them on the screen, so you can see your whole collection.
+
+---
+
+4. How the Wishlist Works
+-------------------------
+- The wishlist is like a special shelf for books you want to read someday.
+- When you add a book and choose "Wishlist" as its status, the website puts it on this special shelf.
+- On the homepage, there is a separate section that shows only your wishlist books, so you can always see what you want to read next.
+
+---
+
+5. How Recommendations Work
+---------------------------
+- There is a button called "Get Book Recommendations."
+- When you click it, the website goes to another big library on the internet (Open Library) and asks, "Can you suggest some books by this author?"
+- The Open Library sends back a list of books, and the website shows them to you as suggestions for what to read next.
+
+---
+
+6. How Updating and Deleting Books Works
+----------------------------------------
+- If you want to change something about a book (like your progress), you can update it right on the card.
+- The website sends the new information to the library computer, which updates your book.
+- If you want to remove a book, you press the delete button.
+- The website tells the library computer to throw that book away from your shelf.
+- The homepage updates right away, so you always see the latest list of your books.
+
+---
+
+**Summary:**
+- The website is like your own personal library.
+- You can add, find, update, and remove books easily.
+- Everything is saved safely in the cloud, and only you can see your books.
+- The website helps you keep track of what you read, what you want to read, and even gives you new ideas for books to try! 

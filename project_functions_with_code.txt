@@ -1,0 +1,206 @@
+TrackFlow Functions Explained with Code
+======================================
+
+This file explains how each main function of the TrackFlow website works, with code snippets and simple explanations for beginners in web development.
+
+---
+
+1. How the Search Bar Works
+---------------------------
+**HTML:**
+```html
+<section class="search-bar" aria-label="Search books" style="display: flex; align-items: center; gap: 1rem;">
+  <input
+    type="search"
+    id="searchInput"
+    placeholder="Search by title or author..."
+    aria-describedby="searchHelp"
+  />
+  <button id="getRecommendationsBtn">Get Book Recommendations</button>
+</section>
+```
+- This creates a search box and a button on the page.
+
+**JavaScript:**
+```js
+const searchInput = document.getElementById('searchInput');
+searchInput.addEventListener('input', function() {
+    renderCards(this.value);
+});
+```
+- This code finds the search box and listens for typing.
+- Every time you type, it calls `renderCards()` with your search text.
+- `renderCards()` only shows books that match what you typed.
+
+---
+
+2. How Books Are Added to Storage
+---------------------------------
+**HTML:**
+```html
+<form id="addEntryForm">
+  <input type="text" id="title" name="title" required />
+  <input type="text" id="author" name="author" required />
+  <select id="status" name="status" required>
+    <option value="Reading">Reading</option>
+    <option value="Completed">Completed</option>
+    <option value="Abandoned">Abandoned</option>
+    <option value="Wishlist">Wishlist</option>
+  </select>
+  <button type="submit">Add Book</button>
+</form>
+```
+- This is the form where you enter book details.
+
+**JavaScript:**
+```js
+addEntryForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formData = {
+        title: addEntryForm.title.value.trim(),
+        author: addEntryForm.author.value.trim(),
+        status: addEntryForm.status.value,
+        progress: parseInt(addEntryForm.progress.value) || 0,
+        start_date: addEntryForm.startDate.value || null,
+        notes: addEntryForm.notes.value.trim() || null
+    };
+    await addBook(formData);
+    addEntryForm.reset();
+});
+```
+- This code waits for you to submit the form.
+- It collects all the info you typed and puts it in an object called `formData`.
+- It calls `addBook(formData)` to save your book.
+
+**Saving to Supabase:**
+```js
+async function addBook(bookData) {
+    const newBook = {
+        ...bookData,
+        user_id: window.currentUser.id,
+        created_at: new Date().toISOString()
+    };
+    await supabase.from('books').insert([newBook]);
+}
+```
+- This sends your book to the Supabase database, with your user ID.
+
+---
+
+3. How Books Are Shown on the Homepage
+--------------------------------------
+**Fetching Books:**
+```js
+async function fetchBooks() {
+    const { data, error } = await supabase
+        .from('books')
+        .select('*')
+        .eq('user_id', window.currentUser.id)
+        .order('created_at', { ascending: false });
+    readingCards = data || [];
+}
+```
+- This code asks Supabase for all books that belong to the current user.
+- It saves them in a list called `readingCards`.
+
+**Rendering Books:**
+```js
+function renderCards(filter = '') {
+    cardGrid.innerHTML = '';
+    const filteredCards = readingCards.filter(card => 
+        card.title.toLowerCase().includes(filter.toLowerCase()) || 
+        card.author.toLowerCase().includes(filter.toLowerCase())
+    );
+    filteredCards.forEach(cardData => {
+        const cardEl = createCardElement(cardData);
+        cardGrid.appendChild(cardEl);
+    });
+}
+```
+- This code makes a card for each book and puts it on the page.
+- If you typed in the search bar, it only shows matching books.
+
+---
+
+4. How the Wishlist Works
+-------------------------
+**HTML:**
+```html
+<section>
+  <h2>Wishlist / To-Read List</h2>
+  <div id="wishlistGrid"></div>
+</section>
+```
+- This is a special section for wishlist books.
+
+**JavaScript:**
+```js
+function renderWishlist() {
+    const wishlistGrid = document.getElementById('wishlistGrid');
+    wishlistGrid.innerHTML = '';
+    const wishlistBooks = readingCards.filter(card => card.status === 'Wishlist');
+    wishlistBooks.forEach(cardData => {
+        const cardEl = createCardElement(cardData);
+        wishlistGrid.appendChild(cardEl);
+    });
+}
+```
+- This code finds all books with status "Wishlist" and shows them in the wishlist section.
+
+---
+
+5. How Recommendations Work
+---------------------------
+**HTML:**
+```html
+<button id="getRecommendationsBtn">Get Book Recommendations</button>
+<div id="recommendations"></div>
+```
+- This is the button and area for recommendations.
+
+**JavaScript:**
+```js
+document.getElementById('getRecommendationsBtn').addEventListener('click', async () => {
+    let query = 'fiction';
+    if (readingCards.length > 0 && readingCards[0].author) {
+        query = readingCards[0].author;
+    }
+    const response = await fetch(`https://openlibrary.org/search.json?author=${encodeURIComponent(query)}&limit=5`);
+    const data = await response.json();
+    const recommendationsDiv = document.getElementById('recommendations');
+    recommendationsDiv.innerHTML = '<h3>Recommended Books:</h3>';
+    data.docs.forEach(book => {
+        const title = book.title || 'Unknown Title';
+        const author = book.author_name ? book.author_name.join(', ') : 'Unknown Author';
+        recommendationsDiv.innerHTML += `<p><strong>${title}</strong> by ${author}</p>`;
+    });
+});
+```
+- When you click the button, the website asks Open Library for book suggestions.
+- It shows the results below the button.
+
+---
+
+6. How Updating and Deleting Books Works
+----------------------------------------
+**Updating:**
+```js
+// When you click update on a book card
+await updateBook(bookId, { progress: newProgress, status: newStatus });
+```
+- This sends the new info to Supabase to update your book.
+
+**Deleting:**
+```js
+// When you click delete on a book card
+await supabase.from('books').delete().eq('id', bookId);
+```
+- This tells Supabase to remove the book from your collection.
+
+---
+
+**Summary:**
+- The website uses HTML to show forms and buttons.
+- JavaScript listens for clicks and typing, and talks to Supabase (the cloud database).
+- Everything you do (add, search, update, delete) is saved and shown in real time.
+- You can always see your books, wishlist, and get new ideas for what to read next! 

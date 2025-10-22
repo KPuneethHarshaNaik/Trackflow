@@ -1,0 +1,122 @@
+TrackFlow Project Overview
+==========================
+
+This document explains how the TrackFlow website works, feature by feature, in simple language. It is designed to help you prepare for an interview and understand every part of the project.
+
+---
+
+1. Project Purpose
+------------------
+TrackFlow is a web application that helps users track their reading habits. Users can:
+- Add books they are reading, have completed, or want to read (wishlist)
+- Track their reading progress
+- Write notes about books
+- Get book recommendations
+- Organize books by status (Reading, Completed, Abandoned, Wishlist)
+
+---
+
+2. Tech Stack
+-------------
+- **Frontend:** HTML, CSS, JavaScript (vanilla, no framework)
+- **Backend:** Flask (Python)
+- **Database & Auth:** Supabase (PostgreSQL + Auth as a service)
+- **APIs:** Open Library API for book recommendations
+
+---
+
+3. User Authentication
+----------------------
+- Users register and log in using their email and password.
+- Authentication is handled by Supabase Auth.
+- After login, the user's session is stored in Flask's session.
+- The user's profile (id, email, username) is fetched from the Supabase `profiles` table and passed to the frontend as a JavaScript object.
+
+---
+
+4. Book Management
+------------------
+- Users can add a new book using a form (title, author, status, progress, start date, notes).
+- Each book is stored in the Supabase `books` table, linked to the user by `user_id`.
+- The status can be Reading, Completed, Abandoned, or Wishlist.
+- Users can update the progress and status of each book.
+- Users can delete books.
+- All book actions (add, update, delete) are done via JavaScript using the Supabase JS client.
+- Books are fetched from Supabase and displayed as cards on the homepage.
+
+---
+
+5. Wishlist / To-Read List
+--------------------------
+- The Wishlist is just books with status 'Wishlist'.
+- These books are shown in a separate section above the main book list.
+- Users can move books between Wishlist and other statuses by editing the book's status.
+
+---
+
+6. Book Recommendations
+-----------------------
+- There is a 'Get Book Recommendations' button next to the search bar.
+- When clicked, it fetches recommended books from the Open Library API, using the author of the most recently added book (or 'fiction' if no books exist).
+- Recommendations are displayed below the search bar.
+
+---
+
+7. Search and Filtering
+-----------------------
+- The search bar allows users to filter books in real time by title or author.
+- As the user types, the displayed book cards update instantly.
+
+---
+
+8. Analytics and Profile
+------------------------
+- The sidebar shows analytics: total books, completed, reading, abandoned.
+- The profile section displays the user's name and a badge based on reading achievements.
+- Users can view and edit their profile details.
+
+---
+
+9. Notes and Reviews
+--------------------
+- Users can add notes to each book.
+- Notes are stored in the database and can be viewed or edited later.
+- (Optional: The app can be extended to allow reviews and ratings.)
+
+---
+
+10. UI/UX
+---------
+- The site uses a modern, dark-themed design with responsive layout.
+- Book cards, forms, and analytics are styled for clarity and ease of use.
+- Modals are used for notes, reviews, and profile editing.
+
+---
+
+11. How Data Flows
+------------------
+- On login, the user's profile is fetched and injected into the page as `window.currentUser`.
+- All book actions (fetch, add, update, delete) use the Supabase JS client, always filtered by the current user's `id`.
+- The frontend updates the UI in real time after any change.
+
+---
+
+12. Extensibility
+-----------------
+- The app is designed to be easily extended (e.g., add genres, friend system, more analytics, etc.).
+- Uses modular JavaScript functions for rendering and updating UI.
+
+---
+
+13. Interview Talking Points
+----------------------------
+- Explain how Supabase simplifies backend and auth.
+- Discuss how you keep user data private by filtering by `user_id`.
+- Mention the use of external APIs (Open Library) for recommendations.
+- Highlight the real-time UI updates and responsive design.
+- Talk about how you would add new features (e.g., exporting data, social features, etc.).
+
+---
+
+**Summary:**
+TrackFlow is a full-featured, modern reading tracker built with Flask, Supabase, and vanilla JS. It covers authentication, CRUD operations, real-time UI, analytics, and external API integration, all with a clean and user-friendly interface. 
